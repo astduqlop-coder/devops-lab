@@ -1,0 +1,54 @@
+---
+- name: Create SysPulse deployment directory
+  ansible.builtin.file:
+    path: "{{ syspulse_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy host os-release for read-only container mount
+  ansible.builtin.copy:
+    src: /etc/os-release
+    dest: "{{ syspulse_dir }}/host-os-release"
+    remote_src: true
+    follow: true
+    owner: root
+    group: root
+    mode: "0444"
+
+- name: Render SysPulse Docker Compose configuration
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ syspulse_dir }}/compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Deploy SysPulse stack via Docker Compose v2
+  community.docker.docker_compose_v2:
+    project_src: "{{ syspulse_dir }}"
+    state: present
+    pull: "{{ syspulse_pull_policy }}"
+
+- name: Wait for SysPulse container to report healthy
+  ansible.builtin.command:
+    argv:
+      - docker
+      - inspect
+      - --format
+      - "{% raw %}{{.State.Health.Status}}{% endraw %}"
+      - syspulse
+  register: syspulse_health
+  changed_when: false
+  retries: 15
+  delay: 2
+  until: syspulse_health.rc == 0 and (syspulse_health.stdout | trim) == "healthy"
+  when: not ansible_check_mode
+
+- name: Verify SysPulse HTTP health endpoint
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ syspulse_port }}/health"
+    status_code: 200
+  changed_when: false
+  when: not ansible_check_mode

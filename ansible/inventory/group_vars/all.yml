@@ -1,0 +1,7 @@
+---
+syspulse_image: "ghcr.io/astduqlop-coder/syspulse:latest"
+syspulse_port: 8000
+syspulse_env: "prod"
+syspulse_dir: "/opt/syspulse"
+lab_subnet: "10.10.20.0/24"
+syspulse_pull_policy: "missing"

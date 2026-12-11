@@ -1,0 +1,19 @@
+services:
+  syspulse:
+    image: "{{ syspulse_image }}"
+    container_name: syspulse
+    restart: unless-stopped
+    ports:
+      - "{{ syspulse_port }}:8000"
+    environment:
+      SYSPULSE_ENV: "{{ syspulse_env }}"
+      SYSPULSE_NODE_LABEL: "{{ inventory_hostname }}"
+    volumes:
+      - "{{ syspulse_dir }}/host-os-release:/host/etc/os-release:ro{{ ',Z' if ansible_facts['os_family'] == 'RedHat' else '' }}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

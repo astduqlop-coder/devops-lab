@@ -1,0 +1,25 @@
+# Ansible
+*.retry
+.ansible/
+ansible.log
+.vault_pass*
+vault_pass*
+*vault*.txt
+group_vars/**/vault.yml
+host_vars/**/vault.yml
+
+# Credenciales y entorno local
+.env
+.env.*
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+
+# Python / Linters / SO
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+---
+- name: Ensure ufw is installed
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Allow SSH (22/tcp) before enabling UFW
+  community.general.ufw:
+    rule: allow
+    to_port: "22"
+    proto: tcp
+
+- name: Allow SysPulse port from lab subnet
+  community.general.ufw:
+    rule: allow
+    to_port: "{{ syspulse_port | string }}"
+    proto: tcp
+    from_ip: "{{ lab_subnet }}"
+
+- name: Set UFW default incoming policy to deny
+  community.general.ufw:
+    default: deny
+    direction: incoming
+
+- name: Set UFW default outgoing policy to allow
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled

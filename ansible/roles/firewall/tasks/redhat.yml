@@ -1,0 +1,41 @@
+---
+- name: Ensure firewalld is installed
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Ensure SSH service is allowed before enabling firewalld
+  ansible.posix.firewalld:
+    service: ssh
+    permanent: true
+    immediate: true
+    offline: true
+    state: enabled
+
+- name: Enable and start firewalld service
+  ansible.builtin.service:
+    name: firewalld
+    enabled: true
+    state: started
+
+- name: Allow SysPulse port restricted to lab subnet
+  ansible.posix.firewalld:
+    rich_rule: 'rule family="ipv4" source address="{{ lab_subnet }}" port port="{{ syspulse_port }}" protocol="tcp" accept'
+    permanent: true
+    immediate: true
+    state: enabled
+
+- name: Check SELinux runtime enforcement mode
+  ansible.builtin.command:
+    cmd: getenforce
+  register: selinux_mode
+  changed_when: false
+  check_mode: false
+
+- name: Assert SELinux is in Enforcing mode
+  ansible.builtin.assert:
+    that:
+      - selinux_mode.stdout | trim == "Enforcing"
+    fail_msg: >-
+      SELinux must be Enforcing on {{ inventory_hostname }},
+      found '{{ selinux_mode.stdout | trim }}'. Never degrade SELinux.

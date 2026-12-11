@@ -1,0 +1,10 @@
+---
+- name: Desplegar SysPulse de forma idempotente y endurecida
+  hosts: all
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: firewall
+    - role: docker_engine
+    - role: syspulse
